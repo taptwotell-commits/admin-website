@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tap2Tell Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --primary:#006666;
+  --accent:#F3B838;
+  --bg:#fdfaf5;
+  --card:#ffffff;
+  --text:#006666;
+}
+body.dark{
+  --bg:#121212;
+  --card:#1e1e1e;
+  --text:#f5f5f5;
+}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* AUTH */
+.login-wrapper{
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.login-card{
+  background:var(--card);
+  width:340px;
+  border-radius:20px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.15);
+  overflow:hidden;
+}
+.auth-header{
+  background:var(--primary);
+  color:white;
+  padding:24px;
+  text-align:center;
+}
+.auth-tabs{
+  display:flex;
+  background:rgba(0,0,0,0.05);
+}
+.tab{
+  flex:1;
+  padding:12px;
+  border:none;
+  background:none;
+  font-weight:bold;
+  cursor:pointer;
+  color:var(--primary);
+}
+.tab.active{
+  background:var(--card);
+  border-bottom:3px solid var(--accent);
+}
+.auth-body{
+  padding:24px;
+}
+.auth-body input{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+.password-wrapper{position:relative}
+.toggle-pass{
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  cursor:pointer;
+}
+.auth-body button{
+  width:100%;
+  padding:12px;
+  background:var(--primary);
+  color:white;
+  border:none;
+  border-radius:999px;
+  font-weight:bold;
+}
+.error{
+  color:red;
+  font-size:14px;
+  margin-top:8px;
+}
+
+/* APP */
+.app{display:flex;height:100vh}
+
+/* SIDEBAR */
+.sidebar{
+  width:230px;
+  background:var(--primary);
+  color:white;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.nav-item{
+  padding:12px;
+  border-radius:999px;
+  cursor:pointer;
+  text-align:center;
+  font-weight:bold;
+}
+.nav-item.active,
+.nav-item:hover{
+  background:var(--accent);
+  color:var(--primary);
+}
+#logout-btn,#darkToggle{
+  border:none;
+  padding:12px;
+  border-radius:999px;
+  cursor:pointer;
+}
+#logout-btn{
+  background:#ff4d4f;
+  color:white;
+  margin-top:auto;
+}
+#darkToggle{
+  background:none;
+  border:2px solid white;
+  color:white;
+}
+
+/* MAIN */
+.main{flex:1;padding:20px;overflow:auto}
+.view{display:none}
+.view.active{display:block}
+
+/* DASHBOARD */
+.cards{display:flex;gap:15px;flex-wrap:wrap}
+.card{
+  background:var(--card);
+  padding:20px;
+  border-radius:16px;
+  min-width:180px;
+  text-align:center;
+  box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* SEARCH */
+.filter-bar{
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+  flex-wrap:wrap;
+}
+.filter-bar input,
+.filter-bar select{
+  padding:10px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+.filter-bar button{
+  padding:10px 14px;
+  border-radius:10px;
+  border:none;
+  background:var(--primary);
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* TABLE */
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:var(--card);
+  border-radius:10px;
+  overflow:hidden;
+}
+th,td{padding:12px;text-align:center;}
+th{background:var(--accent);color:var(--primary);}
+tr:nth-child(even){background:rgba(0,0,0,0.04)}
+
+/* STATUS BADGES */
+.badge{
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:bold;
+}
+.badge.in{background:#d4f5ea;color:#006666}
+.badge.out{background:#d4f5ea;color:#006666} /* treated same as present */
+.badge.absent{background:#ffd6d6;color:#9b0000}
+
+/* ANNOUNCEMENTS FORM */
+.announce-box {
+  background: var(--card);
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.announce-box input,
+.announce-box textarea {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.announce-box input:focus,
+.announce-box textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 8px rgba(0, 102, 102, 0.3);
+}
+.announce-box textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.announce-box button {
+  width: 100%;
+  padding: 14px 0;
+  background: linear-gradient(90deg, #006666, #009999);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.announce-box button:hover {
+  background: linear-gradient(90deg, #009999, #00cccc);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+.announce-box button:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Dark Mode Support */
+body.dark .announce-box {
+  background: var(--card);
+}
+body.dark .announce-box input,
+body.dark .announce-box textarea {
+  background: #2a2a2a;
+  color: #f5f5f5;
+  border: 1px solid #555;
+}
+body.dark .announce-box input:focus,
+body.dark .announce-box textarea:focus {
+  border-color: #00cccc;
+  box-shadow: 0 0 8px rgba(0, 204, 204, 0.4);
+}
+body.dark .announce-box button {
+  background: linear-gradient(90deg, #004d4d, #006666);
+}
+body.dark .announce-box button:hover {
+  background: linear-gradient(90deg, #006666, #009999);
+}
+
+/* Announcement animation */
+.announcement {
+  background: var(--accent);
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin-top: 12px;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.5s ease;
+}
+.announcement.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .announce-box { padding:16px; gap:10px; }
+  .announce-box input, .announce-box textarea { padding:12px; }
+  .announce-box button { font-size:14px; padding:12px 0; }
+
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    20% { transform: translateX(-5px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+  }
+  .shake { animation: shake 0.4s ease; }
+}
+
+canvas{
+  background:var(--card);
+  border-radius:12px;
+  padding:10px;
+  margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="authView" class="login-wrapper">
+  <div class="login-card">
+    <div class="auth-header">
+      <h2>Tap2Tell</h2>
+      <p>Admin Access</p>
+    </div>
+    <div class="auth-tabs">
+      <button id="loginTab" class="tab active">Login</button>
+      <button id="signupTab" class="tab">Sign Up</button>
+    </div>
+    <div class="auth-body">
+      <input id="email" type="email" placeholder="Email">
+      <div class="password-wrapper">
+        <input id="password" type="password" placeholder="Password">
+        <span id="togglePass" class="toggle-pass">👁</span>
+      </div>
+      <button id="authBtn">Login</button>
+      <div id="authError" class="error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView" class="app" style="display:none">
+  <div class="sidebar">
+    <div class="nav-item active" data-view="dashboard">📊 Dashboard</div>
+    <div class="nav-item" data-view="students">🧑‍🎓 Students</div>
+    <div class="nav-item" data-view="announcements">📢 Announcements</div>
+    <button id="darkToggle">🌙 Dark Mode</button>
+    <button id="logout-btn">Logout</button>
+  </div>
+
+  <div class="main">
+
+    <div id="dashboard" class="view active">
+      <h2>Attendance Overview</h2>
+      <div class="cards">
+        <div class="card"><h3>Total Students</h3><p id="totalStudents">0</p></div>
+        <div class="card"><h3>Present</h3><p id="totalPresent">0</p></div>
+        <div class="card"><h3>Absent</h3><p id="totalAbsent">0</p></div>
+      </div>
+      <canvas id="dailyChart"></canvas>
+      <canvas id="weeklyChart"></canvas>
+    </div>
+
+    <!-- STUDENTS VIEW -->
+    <div id="students" class="view">
+      <h2>Student List</h2>
+      <div class="filter-bar">
+        <select id="gradeSelect">
+          <option value="">Select Grade</option>
+          <option value="11">Grade 11</option>
+          <option value="12">Grade 12</option>
+        </select>
+
+        <select id="sectionSelect" disabled>
+          <option value="">Select Section</option>
+        </select>
+
+        <select id="viewSelect">
+          <option value="all">All</option>
+          <option value="present">Present</option>
+          <option value="absent">Absent</option>
+        </select>
+
+        <input id="searchInput" placeholder="Search student...">
+
+        <button id="exportCSVBtn">📥 Export CSV</button>
+        <button id="deleteSelectedBtn">🗑 Delete Selected</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAll"></th>
+            <th>Card ID</th>
+            <th>Name</th>
+            <th>Section</th>
+            <th>Parent Phone</th>
+            <th>Status</th>
+            <th>Time In</th>
+            <th>Time Out</th>
+          </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+      </table>
+    </div>
+
+    <!-- ANNOUNCEMENTS VIEW -->
+    <div id="announcements" class="view">
+      <h2>Send Announcement</h2>
+      <form id="announcementForm" class="announce-box">
+        <input id="announceTitle" placeholder="Title" required>
+        <textarea id="announceMessage" placeholder="Message" required></textarea>
+        <button type="submit">Send Announcement</button>
+      </form>
+      <div id="announcementList"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import { getDatabase, ref, onValue, push } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-database.js";
+
+const firebaseConfig = { apiKey:"AIzaSyDxMt95df5vdpusLw0gMsFu4NOvXahfArk", authDomain:"tap2tell-501b4.firebaseapp.com", databaseURL:"https://tap2tell-501b4-default-rtdb.firebaseio.com", projectId:"tap2tell-501b4", storageBucket:"tap2tell-501b4.appspot.com", messagingSenderId:"971700421598", appId:"1:971700421598:web:014b32344497473fded34f" };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const rtdb = getDatabase(app);
+const TEACHER_UID = "g8U3V5oFurQHe6Lv0f0yThHOrw93";
+
+let studentsCache = [];
+let dailyChart, sectionChart;
+
+// --- AUTH ---
+const authView = document.getElementById("authView");
+const appView = document.getElementById("appView");
+const loginTab = document.getElementById("loginTab");
+const signupTab = document.getElementById("signupTab");
+const authBtn = document.getElementById("authBtn");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const authError = document.getElementById("authError");
+const togglePass = document.getElementById("togglePass");
+
+onAuthStateChanged(auth,u=>{
+  authView.style.display=u?"none":"flex";
+  appView.style.display=u?"flex":"none";
+});
+
+loginTab.onclick=()=>switchMode(true);
+signupTab.onclick=()=>switchMode(false);
+function switchMode(l){ authBtn.textContent=l?"Login":"Sign Up"; loginTab.classList.toggle("active",l); signupTab.classList.toggle("active",!l); authError.textContent=""; }
+
+authBtn.onclick = () => {
+  const emailVal = email.value.trim();
+  const passVal = password.value.trim();
+  if (!emailVal || !passVal) { authError.textContent = "Please enter email and password"; return; }
+  const action = loginTab.classList.contains("active") ? signInWithEmailAndPassword(auth, emailVal, passVal) : createUserWithEmailAndPassword(auth, emailVal, passVal);
+  action.catch(e => authError.textContent = e.message);
+};
+
+togglePass.onclick=()=>password.type=password.type==="password"?"text":"password";
+document.getElementById("logout-btn").onclick = () => signOut(auth);
+
+// --- DARK MODE ---
+document.addEventListener("DOMContentLoaded", () => {
+  const darkToggle = document.getElementById("darkToggle");
+  darkToggle.onclick = () => {
+    document.body.classList.toggle("dark");
+    darkToggle.textContent = document.body.classList.contains("dark") ? "☀️ Light Mode" : "🌙 Dark Mode";
+  };
+});
+
+// --- NAV ---
+document.querySelectorAll(".nav-item").forEach(i=>{
+  i.onclick=()=>{
+    document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+    i.classList.add("active");
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById(i.dataset.view).classList.add("active");
+  };
+});
+
+// --- STUDENTS ---
+const gradeSelect = document.getElementById("gradeSelect");
+const sectionSelect = document.getElementById("sectionSelect");
+const viewSelect = document.getElementById("viewSelect");
+const searchInput = document.getElementById("searchInput");
+const studentTable = document.getElementById("studentTable");
+const exportCSVBtn = document.getElementById("exportCSVBtn");
+const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
+
+const gradeSections = {
+  11: ["Abundance","Alertness","Benevolence","Bravery","Clarity","Compassion","Conservation","Cordiality","Creativity","Decisive","Deference","Diversity","Fluency","Focus","Freedom","Independence","Initiative","Keenness","Peace","Piety","Prosperity","Serenity","Sincerity","Trustworthiness"],
+  12: ["Accuracy","Adroitness","Agility","Analytic","Articulacy","Balance","Beneficial","Capable","Change","Cleverness","Competence","Consistency","Curiosity","Dynamism","Ingenuity","Optimism","Proactive","Resilience","Reverence"]
+};
+
+// --- FIRESTORE REALTIME ---
+onSnapshot(collection(db,"teachers",TEACHER_UID,"students"), snap => {
+  studentsCache = [];
+  let total=0,present=0,absent=0;
+  const dailyCount={}, sectionCount={};
+
+  snap.forEach(d=>{
+    const s=d.data();
+    const timeIn = s.timein || s.timeIn || "";
+    const date = timeIn ? timeIn.split(" ")[0] : "Unknown";
+    const status = (s.status || "ABSENT").toUpperCase();
+    const section = s.section || "Unknown";
+
+    studentsCache.push({id:d.id,...s});
+    total++;
+    if(status==="IN" || status==="OUT") present++; else absent++;
+    if(status==="IN" || status==="OUT"){ 
+      dailyCount[date]=(dailyCount[date]||0)+1; 
+      sectionCount[section]=(sectionCount[section]||0)+1; 
+    }
+  });
+
+  document.getElementById("totalStudents").textContent=total;
+  document.getElementById("totalPresent").textContent=present;
+  document.getElementById("totalAbsent").textContent=absent;
+
+  drawDaily(dailyCount);
+  drawSection(sectionCount);
+  renderStudents();
+});
+
+// --- SECTION DROPDOWN ---
+gradeSelect.addEventListener("change", ()=>{
+  const grade = gradeSelect.value;
+  sectionSelect.innerHTML='<option value="">Select Section</option>';
+  sectionSelect.disabled=!grade;
+  if(!grade) return;
+  gradeSections[grade].forEach(sec=>{
+    const opt=document.createElement("option");
+    opt.value=sec;
+    opt.textContent=sec;
+    sectionSelect.appendChild(opt);
+  });
+  renderStudents();
+});
+sectionSelect.addEventListener("change",renderStudents);
+viewSelect.addEventListener("change",renderStudents);
+searchInput.oninput=renderStudents;
+
+function renderStudents(){
+  const q=searchInput.value.toLowerCase();
+  const gradeFilter=gradeSelect.value;
+  const sectionFilterVal=sectionSelect.value;
+  const viewFilter=viewSelect.value;
+
+  studentTable.innerHTML="";
+  studentsCache.filter(s=>{
+    const status=(s.status||"ABSENT").toUpperCase();
+    const name=s.name||"";
+    const cardid=s.cardid||s.id||"";
+    const section=s.section||"";
+    const parentPhone=s.parentphone||s.parentPhone||"";
+    const matchesText=!q||(name+" "+cardid+" "+section+" "+parentPhone).toLowerCase().includes(q);
+    const matchesGrade=!gradeFilter||s.sectionGrade===gradeFilter||s.grade===gradeFilter;
+    const matchesSection=!sectionFilterVal||s.section===sectionFilterVal;
+    const matchesView = viewFilter==="all"
+      || (viewFilter==="present" && (status==="IN" || status==="OUT"))
+      || (viewFilter==="absent" && status==="ABSENT");
+    return matchesText && matchesGrade && matchesSection && matchesView;
+  }).forEach(s=>{
+    const status=(s.status||"ABSENT").toUpperCase();
+    const cls=status==="IN"||status==="OUT"?"in":"absent";
+    studentTable.innerHTML+=`
+  <tr ondblclick="editStudent('${s.id}')">
+    <td><input type="checkbox" class="selectStudent" data-id="${s.id}"></td>
+    <td>${s.cardid||s.id}</td>
+    <td>${s.name||""}</td>
+    <td>${s.section||""}</td>
+    <td>${s.parentphone||s.parentPhone||"—"}</td>
+    <td><span class="badge ${cls}">${status}</span></td>
+    <td>${s.timein||s.timeIn||"—"}</td>
+    <td>${s.timeout||s.timeOut||"—"}</td>
+    <td>
+      <button class="deleteRowBtn" data-id="${s.id}" title="Delete student" style="background:none;border:none;cursor:pointer;font-size:18px;color:#ff4d4f;">🗑</button>
+    </td>
+  </tr>
+`;
+
+  });
+
+  const selectAll=document.getElementById("selectAll");
+  selectAll.checked=false;
+  selectAll.onchange=()=>{ document.querySelectorAll(".selectStudent").forEach(cb=>cb.checked=selectAll.checked); };
+}
+
+// --- EXPORT CSV ---
+exportCSVBtn.onclick = () => {
+  const gradeFilter = gradeSelect.value;
+  const sectionFilterVal = sectionSelect.value;
+  const viewFilter = viewSelect.value;
+  const q = searchInput.value.toLowerCase();
+
+  const filtered = studentsCache.filter(s => {
+    const status = (s.status || "ABSENT").toUpperCase();
+    const name = s.name || "";
+    const cardid = s.cardid || s.id || "";
+    const section = s.section || "";
+    const matchesText = !q || (name + " " + cardid + " " + section).toLowerCase().includes(q);
+    const matchesGrade = !gradeFilter || s.grade === gradeFilter;
+    const matchesSection = !sectionFilterVal || section === sectionFilterVal;
+    const matchesView = viewFilter==="all"
+      || (viewFilter==="present" && (status==="IN" || status==="OUT"))
+      || (viewFilter==="absent" && status==="ABSENT");
+    return matchesText && matchesGrade && matchesSection && matchesView;
+  });
+
+  if(filtered.length === 0){ alert("No students to export with current filters!"); return; }
+
+  const data = filtered.map(s => ({
+    "Card ID": s.cardid || s.id,
+    "Name": s.name || "",
+    "Section": s.section || "",
+    "Parent Phone": s.parentphone || s.parentPhone || "—",
+    "Status": s.status || "",
+    "Time In": s.timein || s.timeIn || "—",
+    "Time Out": s.timeout || s.timeOut || "—"
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Students");
+
+  const today = new Date().toISOString().split("T")[0];
+  const filename = sectionFilterVal ? `${sectionFilterVal.toUpperCase()}_${today}.xlsx` : `All_Students_${today}.xlsx`;
+  XLSX.writeFile(wb, filename);
+};
+
+// --- DELETE SELECTED ---
+deleteSelectedBtn.onclick=async()=>{
+  const selected = Array.from(document.querySelectorAll(".selectStudent:checked")).map(cb=>cb.dataset.id);
+  if(!selected.length) return alert("Select students to delete");
+  if(!confirm(`Are you sure you want to permanently delete ${selected.length} student(s)?`)) return;
+  for(const id of selected){ await deleteDoc(doc(db,"teachers",TEACHER_UID,"students",id)); }
+  alert("Selected students deleted");
+};
+
+// --- EDIT ---
+window.editStudent=async(id)=>{ 
+  const name=prompt("Edit name:"); 
+  if(!name) return; 
+  await updateDoc(doc(db,"teachers",TEACHER_UID,"students",id),{name}); 
+  alert("Student updated"); 
+};
+
+
+// --- CHARTS ---
+function drawDaily(data){ 
+  const ctx=document.getElementById("dailyChart").getContext("2d"); 
+  if(dailyChart) dailyChart.destroy(); 
+  dailyChart=new Chart(ctx,{
+    type:"line",
+    data:{labels:Object.keys(data),datasets:[{data:Object.values(data),borderColor:"#006666",backgroundColor:"transparent",tension:0.3}]},
+    options:{plugins:{legend:{display:false}}}
+  });
+}
+function drawSection(data){ 
+  const ctx=document.getElementById("weeklyChart").getContext("2d"); 
+  if(sectionChart) sectionChart.destroy(); 
+  sectionChart=new Chart(ctx,{
+    type:"bar",
+    data:{labels:Object.keys(data),datasets:[{data:Object.values(data),backgroundColor:"#009999"}]},
+    options:{plugins:{legend:{display:false}}}
+  });
+}
+
+// --- ANNOUNCEMENTS ---
+const annRef=ref(rtdb,"announcements");
+const announcementForm=document.getElementById("announcementForm");
+const announceTitle=document.getElementById("announceTitle");
+const announceMessage=document.getElementById("announceMessage");
+const announcementList=document.getElementById("announcementList");
+
+announcementForm.onsubmit=e=>{
+  e.preventDefault();
+  if(!announceTitle.value.trim() || !announceMessage.value.trim()){ 
+    announcementForm.classList.remove("shake"); 
+    void announcementForm.offsetWidth; 
+    announcementForm.classList.add("shake"); 
+    return; 
+  }
+  push(annRef,{title:announceTitle.value,message:announceMessage.value,timestamp:Date.now()});
+  e.target.reset();
+};
+
+onValue(annRef,snapshot=>{
+  announcementList.innerHTML="";
+  snapshot.forEach(c=>{
+    const a=c.val();
+    const div=document.createElement("div");
+    div.className="announcement";
+    div.innerHTML=`<strong>${a.title}</strong><p>${a.message}</p><small>${new Date(a.timestamp).toLocaleString()}</small>`;
+    announcementList.prepend(div);
+    requestAnimationFrame(()=>{ div.classList.add("show"); });
+  });
+});
+</script>
+</body>
+</html>
